@@ -1,0 +1,638 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FakeTube</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0f0f0f;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    height: 62px;
+    background: #0f0f0f;
+    display: flex;
+    align-items: center;
+    padding: 0 25px;
+    gap: 25px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: white;
+    white-space: nowrap;
+}
+
+.logo span {
+    background: red;
+    padding: 5px 8px;
+    border-radius: 8px;
+    margin-right: 5px;
+}
+
+.search {
+    display: flex;
+    flex: 1;
+    max-width: 600px;
+    margin: auto;
+}
+
+.search input {
+    flex: 1;
+    background: #121212;
+    border: 1px solid #333;
+    border-radius: 25px 0 0 25px;
+    padding: 12px 18px;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+.search button {
+    background: #292929;
+    color: white;
+    border: 1px solid #333;
+    padding: 0 22px;
+    border-radius: 0 25px 25px 0;
+    cursor: pointer;
+}
+
+.upload-btn {
+    background: #292929;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.layout {
+    display: flex;
+}
+
+aside {
+    width: 220px;
+    padding: 20px 12px;
+    flex-shrink: 0;
+}
+
+aside div {
+    padding: 14px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+aside div:hover,
+aside .active {
+    background: #292929;
+}
+
+main {
+    flex: 1;
+    padding: 20px;
+    min-width: 0;
+}
+
+.categories {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+    overflow-x: auto;
+}
+
+.categories button {
+    background: #272727;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 17px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.categories button:first-child {
+    background: white;
+    color: black;
+}
+
+h2 {
+    font-size: 21px;
+}
+
+.videos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 17px;
+}
+
+.card {
+    cursor: pointer;
+    min-width: 0;
+}
+
+.thumbnail {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #252525;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thumbnail .placeholder {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    font-size: 45px;
+}
+
+.duration {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: #000c;
+    padding: 4px 7px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.details {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #b32626;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-weight: bold;
+}
+
+.details h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.details p {
+    margin: 4px 0;
+    color: #aaa;
+    font-size: 13px;
+}
+
+#player {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000e;
+    z-index: 20;
+    overflow-y: auto;
+    padding: 25px;
+}
+
+.player-content {
+    max-width: 950px;
+    margin: 25px auto;
+}
+
+.player-content video {
+    width: 100%;
+    max-height: 65vh;
+    background: black;
+    border-radius: 12px;
+}
+
+.player-content h2 {
+    margin-top: 18px;
+}
+
+.player-content button,
+.close {
+    background: #292929;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 12px 20px;
+    cursor: pointer;
+}
+
+#likeCount {
+    margin-left: 8px;
+}
+
+#uploadBox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000c;
+    z-index: 30;
+    align-items: center;
+    justify-content: center;
+}
+
+.upload-panel {
+    background: #222;
+    width: min(420px, 90%);
+    padding: 28px;
+    border-radius: 15px;
+}
+
+.upload-panel h2 {
+    margin-top: 0;
+}
+
+.upload-panel input {
+    width: 100%;
+    margin: 15px 0;
+}
+
+.progress {
+    height: 12px;
+    background: #444;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.bar {
+    width: 0%;
+    height: 100%;
+    background: red;
+}
+
+#uploadStatus {
+    color: #aaa;
+}
+
+.error {
+    color: #ff4545 !important;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    color: #777;
+    font-size: 13px;
+}
+
+@media(max-width: 950px) {
+    .videos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    aside {
+        width: 170px;
+    }
+}
+
+@media(max-width: 600px) {
+    aside {
+        display: none;
+    }
+
+    header {
+        padding: 0 10px;
+        gap: 10px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .upload-btn {
+        padding: 10px;
+    }
+
+    main {
+        padding: 12px;
+    }
+
+    .videos {
+        grid-template-columns: 1fr;
+    }
+
+    .search button {
+        padding: 0 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo"><span>▶</span> FakeTube</div>
+
+    <div class="search">
+        <input id="searchInput" placeholder="Search">
+        <button onclick="searchVideos()">🔍</button>
+    </div>
+
+    <button class="upload-btn" onclick="openUpload()">
+        ＋ Create
+    </button>
+</header>
+
+<div class="layout">
+
+<aside>
+    <div class="active" onclick="showAll()">🏠 Home</div>
+    <div onclick="showAll()">🔥 Trending</div>
+    <div onclick="showAll()">📚 Library</div>
+    <hr style="border-color:#333">
+    <div>📺 Subscriptions</div>
+    <div>🕒 History</div>
+    <div>👍 Liked videos</div>
+</aside>
+
+<main>
+
+<div class="categories">
+    <button onclick="showAll()">All</button>
+    <button onclick="filterVideos('Minecraft')">Minecraft</button>
+    <button onclick="filterVideos('Memes')">Memes</button>
+    <button onclick="filterVideos('Art')">Art</button>
+    <button onclick="filterVideos('Animation')">Animation</button>
+</div>
+
+<h2>Recommended videos</h2>
+
+<div class="videos" id="videoGrid"></div>
+
+</main>
+</div>
+
+<div id="player">
+    <div class="player-content">
+        <button class="close" onclick="closePlayer()">✕ Close</button>
+        <br><br>
+
+        <video id="videoPlayer" controls></video>
+
+        <h2 id="videoTitle"></h2>
+        <p id="videoViews" style="color:#aaa"></p>
+
+        <button onclick="likeVideo()">👍 Like <span id="likeCount">0</span></button>
+    </div>
+</div>
+
+<div id="uploadBox">
+    <div class="upload-panel">
+        <h2>Upload video</h2>
+        <p>Select your video file.</p>
+
+        <input type="file" id="fileInput" accept="video/*">
+
+        <div class="progress">
+            <div class="bar" id="progressBar"></div>
+        </div>
+
+        <p id="uploadStatus">Waiting for upload...</p>
+
+        <button onclick="startUpload()">Upload</button>
+        <button onclick="closeUpload()">Cancel</button>
+    </div>
+</div>
+
+<footer>
+    FakeTube © 2026 | The internet's least reliable video platform.
+</footer>
+
+<script>
+
+const videos = [
+    {
+        title: "2 Minutes of Random Memes #2",
+        file: "2%20Minutes%20of%20Random%20Memes%20%232.mp4",
+        views: "1.2M",
+        likes: 999
+    },
+    {
+        title: "Po Speedruns Minecraft",
+        file: "Po%20Speedruns%20Minecraft.mp4",
+        views: "854K",
+        likes: 450
+    },
+    {
+        title: "Red vs Black 2023 (by MicroMist)",
+        file: "Red%20vs%20Black%202023%20(by%20MicroMist).mp4",
+        views: "2.4M",
+        likes: 1200
+    },
+    {
+        title: "Simple Creative Bamboo Art",
+        file: "Simple%20Creative%20Bamboo%20Art%20(1)%20(1).mp4",
+        views: "76K",
+        likes: 82
+    },
+    {
+        title: "2 Minutes of Random Memes #2",
+        file: "2%20Minutes%20of%20Random%20Memes%20%232.mp4",
+        views: "1.2M",
+        likes: 999
+    }
+];
+
+const baseURL =
+"https://raw.githubusercontent.com/Hahsir819/faketube/main/";
+
+let currentVideo = null;
+let currentLikes = 0;
+
+function renderVideos(list = videos) {
+
+    const grid = document.getElementById("videoGrid");
+    grid.innerHTML = "";
+
+    list.forEach((video, index) => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <div class="thumbnail">
+                <div class="placeholder">▶</div>
+                <span class="duration">VIDEO</span>
+            </div>
+
+            <div class="details">
+                <div class="avatar">F</div>
+                <div>
+                    <h3>${video.title}</h3>
+                    <p>FakeTube Channel</p>
+                    <p>${video.views} views • Recently uploaded</p>
+                </div>
+            </div>
+        `;
+
+        card.onclick = () => playVideo(index);
+
+        grid.appendChild(card);
+    });
+}
+
+function playVideo(index) {
+
+    currentVideo = videos[index];
+    currentLikes = currentVideo.likes;
+
+    document.getElementById("videoTitle").textContent =
+        currentVideo.title;
+
+    document.getElementById("videoViews").textContent =
+        currentVideo.views + " views";
+
+    document.getElementById("likeCount").textContent =
+        currentLikes.toLocaleString();
+
+    const player = document.getElementById("videoPlayer");
+
+    player.src = baseURL + currentVideo.file;
+
+    document.getElementById("player").style.display = "block";
+
+    player.play().catch(() => {});
+}
+
+function closePlayer() {
+    const player = document.getElementById("videoPlayer");
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+
+    document.getElementById("player").style.display = "none";
+}
+
+function likeVideo() {
+
+    currentLikes = Math.floor(currentLikes * 2.5) + 1000000;
+
+    document.getElementById("likeCount").textContent =
+        currentLikes.toLocaleString();
+
+    const button = document.querySelector(".player-content button:nth-of-type(2)");
+
+    button.style.transform = "scale(1.15)";
+    setTimeout(() => button.style.transform = "scale(1)", 150);
+}
+
+function searchVideos() {
+
+    const query = document.getElementById("searchInput")
+        .value.toLowerCase();
+
+    const results = videos.filter(video =>
+        video.title.toLowerCase().includes(query)
+    );
+
+    renderVideos(results);
+}
+
+function filterVideos(category) {
+
+    const results = videos.filter(video =>
+        video.title.toLowerCase().includes(category.toLowerCase())
+    );
+
+    renderVideos(results);
+}
+
+function showAll() {
+    renderVideos();
+}
+
+document.getElementById("searchInput")
+    .addEventListener("keydown", event => {
+        if (event.key === "Enter") searchVideos();
+    });
+
+function openUpload() {
+    document.getElementById("uploadBox").style.display = "flex";
+}
+
+function closeUpload() {
+    document.getElementById("uploadBox").style.display = "none";
+}
+
+function startUpload() {
+
+    const file = document.getElementById("fileInput").files[0];
+
+    if (!file) {
+        document.getElementById("uploadStatus").textContent =
+            "ERROR: No video selected.";
+        return;
+    }
+
+    const bar = document.getElementById("progressBar");
+    const status = document.getElementById("uploadStatus");
+
+    bar.style.width = "0%";
+    status.className = "";
+    status.textContent = "Initializing upload...";
+
+    let progress = 0;
+
+    const timer = setInterval(() => {
+
+        progress += 1;
+
+        if (progress > 99) {
+            clearInterval(timer);
+
+            status.textContent =
+                "ERROR 503: Upload failed. Your video has escaped our servers.";
+
+            status.className = "error";
+            return;
+        }
+
+        bar.style.width = progress + "%";
+
+        if (progress === 25)
+            status.textContent = "Uploading video...";
+
+        if (progress === 50)
+            status.textContent = "Almost there...";
+
+        if (progress === 75)
+            status.textContent = "Contacting mysterious servers...";
+
+        if (progress === 99)
+            status.textContent = "FINALIZING UPLOAD...";
+
+    }, 45);
+}
+
+renderVideos();
+
+</script>
+
+</body>
+</html>
